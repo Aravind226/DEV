@@ -1,0 +1,53 @@
+flowchart TD
+    %% Synthetic Data Generation Flowchart
+    %% Project: EV/RTO Data Expansion (1,300 → 7,000 rows)
+
+    A([Start]) --> B[Load Original CSVs]
+    B --> B1[ev_charging_final_cleaned.csv.gz<br/>1,300 real rows]
+    B --> B2[rto_coordinates_final.csv.gz<br/>1,300 rows]
+    B --> B3[rto_reference.csv.gz<br/>1,378 rows]
+
+    B1 & B2 & B3 --> C[Compute Distributions from Real Data]
+    C --> C1[State weights from row counts<br/>all 36 states/UTs preserved]
+    C --> C2[State lat/lon centroids<br/>for spatial clustering]
+    C --> C3[RTO code prefixes + max numbers<br/>avoid collisions]
+    C --> C4[Zero-charging rate ≈34%]
+    C --> C5[Null Latest_Month rate ≈6.2%]
+
+    C --> D{N_SYNTHETIC = 5,700<br/>rows to generate}
+    D -->|Loop 5,700×| E[Generate One Synthetic Row]
+
+    E --> E1[Select State<br/>weighted random choice]
+    E1 --> E2[Generate RTO Name<br/>town + suffix pool<br/>dedupe with (N)]
+    E2 --> E3[Generate RTO Code<br/>prefix + incrementing number<br/>unique check]
+    E3 --> E4[Generate Latitude / Longitude<br/>centroid + Gaussian noise<br/>clip to India bounds 8–35.5°N, 69–97°E]
+    E4 --> E5[Generate EV Registrations<br/>Total ~ lognormal(7.0, 1.3)<br/>Pure = Total × U(0.25, 0.90)<br/>BOV = Total − Pure]
+    E5 --> E6[Generate Latest_Month<br/>6.2% chance null<br/>else Total × U(0.01, 0.25)]
+    E6 --> E7[Generate Charging Infrastructure<br/>34% chance zero connectors/records<br/>else correlated with Total]
+
+    E7 --> E8[Tag Status = SYNTHETIC<br/>mark coordinates + reference]
+    E8 --> D
+
+    D -->|Loop Complete| F[Verify Invariants]
+    F --> F1[Total = BOV + Pure<br/>all 7,000 rows]
+    F --> F2[Latest_Month ≤ Total]
+    F --> F3[RTO codes unique]
+    F --> F4[Lat/lon inside India bounds]
+    F --> F5[Zero-charging rate ≈34%]
+
+    F1 & F2 & F3 & F4 & F5 --> G[Append to All 3 Files]
+    G --> G1[ev_charging_final_cleaned.csv.gz<br/>1,300 → 7,000]
+    G --> G2[rto_coordinates_final.csv.gz<br/>1,300 → 7,000]
+    G --> G3[rto_reference.csv.gz<br/>1,378 → 7,078]
+
+    G1 & G2 & G3 --> H[Write Gzipped CSVs]
+    H --> I([End])
+
+    %% Styling
+    style A fill:#e1f5e1,stroke:#333,stroke-width:2px
+    style I fill:#ffe1e1,stroke:#333,stroke-width:2px
+    style C fill:#e3f2fd,stroke:#333
+    style E fill:#fff3e0,stroke:#333
+    style F fill:#f3e5f5,stroke:#333
+    style H fill:#e8f5e9,stroke:#333
+    style D fill:#fce4ec,stroke:#333,stroke-dasharray: 5 5
