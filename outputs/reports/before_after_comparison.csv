@@ -1,0 +1,7 @@
+Processing_Stage,RTO_Count,Percentage_of_Initial_RTOs
+Initial RTO reference,1378,100.0
+First geocoding attempt,945,68.58
+Additional RTOs recovered,355,25.76
+Final geocoded RTOs,1300,94.34
+RTOs spatially analysed,1300,94.34
+Final cleaned dataset,1300,94.34

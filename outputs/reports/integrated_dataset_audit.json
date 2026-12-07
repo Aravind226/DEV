@@ -1,0 +1,24 @@
+{
+    "original_charging_rows": 39641,
+    "charging_rows_after_deduplication": 31187,
+    "charging_duplicate_rows_removed": 8454,
+    "invalid_or_out_of_bounds_coordinate_rows": 117,
+    "original_registration_rows": 563642,
+    "filtered_ev_registration_rows": 97340,
+    "final_dataset_rows": 31187,
+    "final_dataset_columns": 10,
+    "unmatched_states": [],
+    "final_column_names": [
+        "State",
+        "District",
+        "Latitude",
+        "Longitude",
+        "Charger_Type",
+        "Charger_Rating",
+        "Total_Connectors",
+        "EV_Registrations",
+        "Pure_EV_Registrations",
+        "EV_per_Connector"
+    ],
+    "final_dataset_file": "D:\\dev\\data\\processed\\ev_charging_integrated.csv"
+}
